@@ -246,6 +246,20 @@ class NotificationService {
     final firstName = userName.split(' ').first;
     final message = 'Hey $firstName, time to take your ${schedule.medicineName}';
 
+    // The backend stops at endDate, but a repeating local alarm never would:
+    // a finished course kept ringing forever. Skip (and clear) ended courses.
+    final endsOn = schedule.endsOn;
+    if (endsOn != null) {
+      final endOfDay = DateTime(endsOn.year, endsOn.month, endsOn.day, 23, 59, 59);
+      if (endOfDay.isBefore(DateTime.now())) {
+        await cancelReminderAlarms(
+            schedule.id, schedule.doseTimes.map((d) => d.id).toList());
+        return;
+      }
+    }
+    final startsOn =
+        schedule.startDate == null ? null : DateTime.tryParse(schedule.startDate!);
+
     for (final dose in schedule.doseTimes) {
       final parts = dose.scheduledTime.split(':');
       final hour = int.parse(parts[0]);
@@ -264,6 +278,13 @@ class NotificationService {
       var notifTime = todaysDose.subtract(lead);
       if (notifTime.isBefore(now.add(const Duration(minutes: 1)))) {
         notifTime = notifTime.add(const Duration(days: 1));
+      }
+      // A course that hasn't started yet must not ring before its start day.
+      if (startsOn != null) {
+        final startDay = tz.TZDateTime(
+            tz.local, startsOn.year, startsOn.month, startsOn.day, hour, minute)
+            .subtract(lead);
+        if (notifTime.isBefore(startDay)) notifTime = startDay;
       }
 
       // Repeat handling. `matchDateTimeComponents: dayOfWeekAndTime` repeats

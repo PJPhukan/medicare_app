@@ -15,7 +15,7 @@ class OfflineBanner extends ConsumerWidget {
       duration: const Duration(milliseconds: 300),
       transitionBuilder: (child, animation) => SizeTransition(
         sizeFactor: animation,
-        axisAlignment: -1,
+        alignment: Alignment.topCenter,
         child: child,
       ),
       child: isOnline

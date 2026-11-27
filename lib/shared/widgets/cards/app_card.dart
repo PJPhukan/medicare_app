@@ -141,12 +141,8 @@ class AppStatCard extends StatelessWidget {
       onTap: onTap,
       // Match the sheen to this card's accent instead of the default teal.
       effectColor: c,
-      color: Color.fromRGBO(
-        c.r.round(), c.g.round(), c.b.round(), 0.06,
-      ),
-      borderColor: Color.fromRGBO(
-        c.r.round(), c.g.round(), c.b.round(), 0.2,
-      ),
+      color: c.withValues(alpha: 0.08),
+      borderColor: c.withValues(alpha: 0.25),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,7 +152,7 @@ class AppStatCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Color.fromRGBO(c.r.round(), c.g.round(), c.b.round(), 0.15),
+                  color: c.withValues(alpha: 0.15),
                   borderRadius: AppBorderRadius.mdAll,
                 ),
                 child: Padding(

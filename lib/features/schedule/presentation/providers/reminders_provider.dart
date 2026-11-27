@@ -257,6 +257,18 @@ class RemindersNotifier extends StateNotifier<RemindersState> {
     );
     try {
       await _ds.toggleSchedule(id, isActive: newActive);
+      // The backend stops pushing when paused, but the on-device alarms are
+      // independent — without this a paused schedule kept ringing until the
+      // next full reschedule.
+      final doseIds = schedule.doseTimes.map((d) => d.id).toList();
+      if (newActive) {
+        await NotificationService.scheduleReminderAlarms(
+          schedule: schedule.copyWith(isActive: true),
+          userName: _userName,
+        );
+      } else {
+        await NotificationService.cancelReminderAlarms(id, doseIds);
+      }
       AppLogger.i('Reminder toggled ✓', tag: 'Reminder');
     } on Exception catch (e, s) {
       AppLogger.e('Reminder toggle failed', tag: 'Reminder', error: e, stack: s);

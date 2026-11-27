@@ -28,7 +28,6 @@ import '../../../professionals/presentation/screens/pro_hub_screen.dart';
 import '../../../professionals/presentation/providers/pro_profile_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../core/utils/logger.dart';
-import '../../../../shared/widgets/bottom_sheets/feedback_sheet.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../providers/tabs_provider.dart';
 import '../../data/models/tab_config_model.dart';
@@ -219,17 +218,6 @@ bool _isProGatedSlug(String slug) =>
     _proGatedSlugs.contains(slug) ||
     _proGatedSlugs.contains(_stripSlash(slug)) ||
     _proGatedSlugs.contains('/${_stripSlash(slug)}');
-
-// Sidebar section order and danger flags
-const _sectionOrder = [
-  'Overview',
-  'Health',
-  'Emergency',
-  'People & Care',
-  'My Professional',
-  'Help & Support',
-];
-const _dangerSections = {'Emergency'};
 
 // Professional working tabs — shown only to VERIFIED professionals. The
 // pro-profile hub itself is intentionally NOT here, so anyone can open it to
@@ -423,11 +411,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     return PopScope(
       canPop: _index == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop)
+        if (!didPop) {
           setState(() {
             _index = 0;
             _navVisible = true;
           });
+        }
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: context.overlayStyle,
@@ -727,7 +716,6 @@ class _AppSidebar extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final themeMode = ref.watch(themeModeProvider);
     final bg = isDark ? context.bg : Colors.white;
-    final border = isDark ? context.borderCol : const Color(0xFFE2E8F0);
 
     final isVerifiedPro = ref.watch(
         proProfileProvider.select((s) => s.profile?.isVerified ?? false));

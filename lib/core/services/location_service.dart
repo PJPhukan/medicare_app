@@ -151,7 +151,7 @@ class LocationService {
           timeLimit: Duration(seconds: 12),
         ),
       );
-      return previewCoordinates(pos.latitude, pos.longitude);
+      return await previewCoordinates(pos.latitude, pos.longitude);
     } catch (_) {
       return null;
     }

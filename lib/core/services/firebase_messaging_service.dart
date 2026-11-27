@@ -111,6 +111,13 @@ class FirebaseMessagingService {
   static Future<void> _handleForegroundMessage(RemoteMessage message) async {
     AppLogger.i('Foreground message received', tag: 'FCM');
 
+    // A dose push carries doseTimeId. While the app is open the on-device alarm
+    // already covers that dose, so showing the push too rings twice.
+    if (message.data.containsKey('doseTimeId')) {
+      _onNotificationReceived?.call();
+      return;
+    }
+
     final notification = message.notification;
     if (notification != null) {
       // Show toast/notification
